@@ -71,7 +71,7 @@ function claveCliente(nombre, tel) {
 const claveDe = (r) => claveCliente(r.nombre, r.tel);
 
 // ---------- navegación ----------
-let vistaActual = "calendario";
+let vistaActual = "inicio";
 function mostrar(v) {
   document.querySelectorAll(".vista").forEach((el) => el.classList.add("oculta"));
   $("vista-" + v).classList.remove("oculta");
@@ -80,13 +80,15 @@ function mostrar(v) {
   vistaActual = v;
   window.scrollTo(0, 0);
 }
-document.querySelectorAll(".menu button").forEach((b) => b.onclick = () => {
-  const v = b.dataset.ir;
+function ir(v) {
+  if (v === "inicio") pintarInicio();
   if (v === "calendario") pintarCalendario();
+  if (v === "ajustes") { volverA = vistaActual; pintarCopia(); }
   if (v === "clientes") pintarClientes();
   if (v === "finanzas") pintarFinanzas();
   mostrar(v);
-});
+}
+document.querySelectorAll(".menu button, .losa").forEach((b) => b.onclick = () => ir(b.dataset.ir));
 
 // ---------- calendario ----------
 let mesVisto = new Date(); mesVisto.setDate(1);
@@ -164,15 +166,16 @@ let actual = null;     // copia de la reserva que se está editando
 let esNueva = false;
 let volverA = "calendario";
 
-$("nueva-reserva").onclick = () => {
-  actual = { id: nuevoId(), fecha: diaSel, inicio: "", fin: "", evento: "", ninos: "", nombre: "", tel: "", precio: "", senal: "", cobrado: false,
+function nuevaReserva(fecha, desde) {
+  actual = { id: nuevoId(), fecha: fecha, inicio: "", fin: "", evento: "", ninos: "", nombre: "", tel: "", precio: "", senal: "", cobrado: false,
     gastos: [], limpieza: 0, cierre: "", notas: "", estado: "pendiente" };
   esNueva = true;
-  volverA = "calendario";
+  volverA = desde;
   rellenarEditor();
   mostrar("reserva");
   $("r-nombre").focus();
-};
+}
+$("nueva-reserva").onclick = () => nuevaReserva(diaSel, "calendario");
 function abrirReserva(id) {
   const r = datos.reservas.find((x) => x.id === id);
   if (!r) return;
@@ -357,6 +360,7 @@ function volver() {
   if (volverA === "cliente" && fichaClave) { pintarFicha(fichaClave); mostrar("cliente"); return; }
   if (volverA === "clientes") { pintarClientes(); mostrar("clientes"); return; }
   if (volverA === "finanzas") { pintarFinanzas(); mostrar("finanzas"); return; }
+  if (volverA === "inicio") { pintarInicio(); mostrar("inicio"); return; }
   pintarCalendario();
   mostrar("calendario");
 }
@@ -520,7 +524,7 @@ $("ano-ant").onclick = () => { anoVisto--; $("tip").classList.add("oculta"); pin
 $("ano-sig").onclick = () => { anoVisto++; $("tip").classList.add("oculta"); pintarFinanzas(); };
 
 // ---------- copia de seguridad ----------
-$("ir-ajustes").onclick = () => { volverA = vistaActual; pintarCopia(); mostrar("ajustes"); };
+$("ir-ajustes").onclick = () => ir("ajustes");
 $("volver-ajustes").onclick = volver;
 function pintarCopia() {
   $("ultima-copia").textContent = (datos.ultimaCopia ? "Última copia: " + fechaCorta(datos.ultimaCopia) + ". " : "Todavía no has hecho ninguna copia. ") +
@@ -556,7 +560,63 @@ $("importar").onchange = async (ev) => {
   } finally { ev.target.value = ""; }
 };
 
+
+// ---------- inicio (menú principal) ----------
+function pintarInicio() {
+  const ahora = new Date(), h = hoy();
+  const hora = ahora.getHours();
+  $("saludo").textContent = hora < 6 ? "Buenas noches" : hora < 14 ? "Buenos días" : hora < 21 ? "Buenas tardes" : "Buenas noches";
+  $("fecha-hoy").textContent = fechaLarga(h);
+
+  // tarjeta grande: lo de hoy o lo próximo
+  const deHoy = reservasDelDia(h).filter((r) => r.estado !== "cancelada");
+  const prox = datos.reservas.filter((r) => r.fecha > h && r.estado === "pendiente")
+    .sort((a, b) => (a.fecha + (a.inicio || "")).localeCompare(b.fecha + (b.inicio || "")))[0];
+  const hero = $("hero");
+  if (deHoy.length) {
+    const r = deHoy[0];
+    hero.dataset.id = r.id;
+    hero.innerHTML = '<small>' + (deHoy.length > 1 ? "Hoy hay " + deHoy.length + " eventos" : "Hoy hay evento") + '</small>' +
+      '<b>' + esc(r.nombre || "Sin nombre") + '</b><span>' + esc([r.evento, r.inicio && (r.inicio + (r.fin ? "–" + r.fin : "")), r.ninos && r.ninos + " niños"].filter(Boolean).join(" · ")) + '</span>' +
+      (faltaPorCobrar(r) > 0 ? '<em>Faltan ' + euros(faltaPorCobrar(r)) + ' por cobrar</em>' : '<em>Cobrado</em>');
+  } else if (prox) {
+    const d = aFecha(prox.fecha);
+    const dias = Math.round((d - aFecha(h)) / 86400000);
+    hero.dataset.id = prox.id;
+    hero.innerHTML = '<small>Hoy, día libre · próximo evento ' + (dias === 1 ? "mañana" : "en " + dias + " días") + '</small>' +
+      '<b>' + esc(prox.nombre || "Sin nombre") + '</b><span>' + esc([fechaLarga(prox.fecha), prox.inicio, prox.evento].filter(Boolean).join(" · ")) + '</span>';
+  } else {
+    hero.dataset.id = "";
+    hero.innerHTML = '<small>Hoy, día libre</small><b>No hay reservas próximas</b><span>Pulsa «Nueva reserva» para apuntar la primera.</span>';
+  }
+
+  // servicios pasados sin cerrar (sin estrellas)
+  const sinCerrar = datos.reservas.filter((r) => r.fecha < h && r.estado === "pendiente").sort((a, b) => b.fecha.localeCompare(a.fecha));
+  const porCobrar = datos.reservas.filter((r) => r.fecha < h && faltaPorCobrar(r) > 0).reduce((s, r) => s + faltaPorCobrar(r), 0);
+  let p = "";
+  if (sinCerrar.length) p += '<button class="tarea" data-id="' + sinCerrar[0].id + '"><span class="t-ico">🧹</span><span><b>' +
+    (sinCerrar.length === 1 ? "1 servicio por cerrar" : sinCerrar.length + " servicios por cerrar") + '</b><small>Puntúa cómo dejaron el terreno: ' + esc(sinCerrar[0].nombre || "") + '</small></span><i>›</i></button>';
+  if (porCobrar > 0) p += '<div class="tarea quieta"><span class="t-ico">💶</span><span><b>Pendiente de cobrar: ' + euros(porCobrar) + '</b><small>De eventos que ya se han hecho</small></span></div>';
+  $("ini-pendientes").innerHTML = p;
+  $("ini-pendientes").querySelectorAll(".tarea[data-id]").forEach((b) => b.onclick = () => { abrirReserva(b.dataset.id); volverA = "inicio"; });
+
+  // datos de cada losa
+  const y = ahora.getFullYear(), m = ahora.getMonth();
+  const delMes = datos.reservas.filter((r) => { const d = aFecha(r.fecha); return d.getFullYear() === y && d.getMonth() === m && r.estado !== "cancelada"; });
+  $("l-cal").textContent = delMes.length ? delMes.length + (delMes.length === 1 ? " reserva" : " reservas") + " este mes" : "Mes libre";
+  const nCli = agruparClientes().length;
+  $("l-cli").textContent = nCli ? nCli + (nCli === 1 ? " cliente" : " clientes") : "Aún ninguno";
+  const mes = cuentasAno(y)[m];
+  $("l-fin").textContent = "Beneficio de " + MESES[m] + ": " + eurosRedondo(mes.ing - mes.gas);
+  const dc = datos.ultimaCopia ? Math.round((aFecha(h) - aFecha(datos.ultimaCopia)) / 86400000) : null;
+  $("l-copia").textContent = dc === null ? "Sin copia todavía" : dc === 0 ? "Hecha hoy" : "Hace " + dc + (dc === 1 ? " día" : " días");
+  $("l-copia").parentNode.classList.toggle("alerta", datos.reservas.length > 0 && (dc === null || dc > 14));
+}
+$("ini-nueva").onclick = () => nuevaReserva(hoy(), "inicio");
+$("hero").onclick = () => { if ($("hero").dataset.id) { abrirReserva($("hero").dataset.id); volverA = "inicio"; } else nuevaReserva(hoy(), "inicio"); };
+
 // ---------- arranque ----------
 $("g-fecha").value = hoy();
 pintarCalendario();
+pintarInicio();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js");

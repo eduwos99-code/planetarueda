@@ -1,6 +1,6 @@
 // Guarda la app en el móvil para que funcione sin cobertura.
-const CACHE = "planetarueda-v1";
-const ARCHIVOS = ["./", "index.html", "estilos.css?v=1", "app.js?v=1", "manifest.json", "img/icono192.png", "img/icono512.png"];
+const CACHE = "planetarueda-v2";
+const ARCHIVOS = ["./", "index.html", "estilos.css?v=2", "app.js?v=2", "manifest.json", "img/icono192.png", "img/icono512.png"];
 
 self.addEventListener("install", (e) => e.waitUntil(self.skipWaiting() && caches.open(CACHE).then((c) => c.addAll(ARCHIVOS))));
 self.addEventListener("activate", (e) => e.waitUntil(

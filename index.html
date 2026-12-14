@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="img/icono192.png">
 <link rel="apple-touch-icon" href="img/icono192.png">
-<link rel="stylesheet" href="estilos.css?v=1">
+<link rel="stylesheet" href="estilos.css?v=2">
 </head>
 <body>
 
@@ -19,8 +19,27 @@
   <button class="icono" id="ir-ajustes" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
 </header>
 
+<!-- INICIO: menú principal -->
+<main id="vista-inicio" class="vista">
+  <p class="saludo" id="saludo">Hola</p>
+  <h2 class="fecha-hoy" id="fecha-hoy">Hoy</h2>
+
+  <button class="hero" id="hero"></button>
+
+  <button class="boton-grande" id="ini-nueva"><span class="mas">+</span>Nueva reserva</button>
+
+  <div id="ini-pendientes"></div>
+
+  <div class="mosaico">
+    <button class="losa" data-ir="calendario"><span class="losa-ico l-morado"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg></span><b>Calendario</b><small id="l-cal"></small></button>
+    <button class="losa" data-ir="clientes"><span class="losa-ico l-azul"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span><b>Clientes</b><small id="l-cli"></small></button>
+    <button class="losa" data-ir="finanzas"><span class="losa-ico l-verde"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg></span><b>Finanzas</b><small id="l-fin"></small></button>
+    <button class="losa" data-ir="ajustes"><span class="losa-ico l-naranja"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg></span><b>Copia</b><small id="l-copia"></small></button>
+  </div>
+</main>
+
 <!-- CALENDARIO -->
-<main id="vista-calendario" class="vista">
+<main id="vista-calendario" class="vista oculta">
   <div class="mes-nav">
     <button class="flecha" id="mes-ant" aria-label="Mes anterior">‹</button>
     <h2 id="mes-titulo">Mes</h2>
@@ -201,13 +220,14 @@
 </main>
 
 <nav class="menu">
-  <button data-ir="calendario" class="activo"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Reservas</span></button>
+  <button data-ir="inicio" class="activo"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Inicio</span></button>
+  <button data-ir="calendario"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Reservas</span></button>
   <button data-ir="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Clientes</span></button>
   <button data-ir="finanzas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Finanzas</span></button>
 </nav>
 
 <div id="aviso" class="aviso"></div>
 
-<script src="app.js?v=1"></script>
+<script src="app.js?v=2"></script>
 </body>
 </html>
