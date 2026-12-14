@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Planeta Rueda · Reservas</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="img/icono192.png">
+<link rel="apple-touch-icon" href="img/icono192.png">
+<link rel="stylesheet" href="estilos.css?v=1">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="marca">planeta<b>rueda</b><i class="marca-punto"></i></div>
+  <button class="icono" id="ir-ajustes" aria-label="Copia de seguridad"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M5 19h14"/></svg></button>
+</header>
+
+<!-- CALENDARIO -->
+<main id="vista-calendario" class="vista">
+  <div class="mes-nav">
+    <button class="flecha" id="mes-ant" aria-label="Mes anterior">‹</button>
+    <h2 id="mes-titulo">Mes</h2>
+    <button class="flecha" id="mes-sig" aria-label="Mes siguiente">›</button>
+  </div>
+  <div class="semana"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+  <div id="cal" class="cal"></div>
+  <div class="leyenda-cal"><span><i class="punto p-pendiente"></i>Reservado</span><span><i class="punto p-hecha"></i>Hecho</span><span><i class="punto p-cancelada"></i>Cancelado</span></div>
+
+  <section class="dia">
+    <div class="dia-cab">
+      <h3 id="dia-titulo">Hoy</h3>
+      <button class="principal pequeno" id="nueva-reserva">+ Reserva</button>
+    </div>
+    <div id="dia-lista"></div>
+  </section>
+
+  <section class="proximas">
+    <h3>Próximas reservas</h3>
+    <div id="proximas"></div>
+  </section>
+</main>
+
+<!-- EDITOR DE RESERVA -->
+<main id="vista-reserva" class="vista oculta">
+  <div class="barra">
+    <button class="atras" id="volver">‹ Volver</button>
+    <h2 id="titulo-reserva">Reserva</h2>
+    <select id="r-estado" class="estado">
+      <option value="pendiente">Reservado</option>
+      <option value="hecha">Hecho</option>
+      <option value="cancelada">Cancelado</option>
+    </select>
+  </div>
+
+  <section class="tarjeta">
+    <h3>Cuándo</h3>
+    <label>Día<input id="r-fecha" type="date"></label>
+    <div class="fila2">
+      <label>Desde<input id="r-inicio" type="time"></label>
+      <label>Hasta<input id="r-fin" type="time"></label>
+    </div>
+    <div class="fila2">
+      <label>Tipo de evento<input id="r-evento" list="eventos" placeholder="Cumpleaños…"></label>
+      <label>Niños<input id="r-ninos" type="number" inputmode="numeric" min="0"></label>
+    </div>
+    <datalist id="eventos">
+      <option value="Cumpleaños"><option value="Comunión"><option value="Bautizo">
+      <option value="Fiesta de colegio"><option value="Evento de empresa"><option value="Otro">
+    </datalist>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Cliente</h3>
+    <label>Nombre<input id="r-nombre" list="clientes-lista" autocomplete="off" placeholder="Nombre y apellidos"></label>
+    <datalist id="clientes-lista"></datalist>
+    <label>Teléfono<input id="r-tel" type="tel" inputmode="tel" placeholder="600 000 000"></label>
+    <div id="aviso-cliente" class="aviso-cliente oculta"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Cobro</h3>
+    <div class="fila2">
+      <label>Precio total (€)<input id="r-precio" inputmode="decimal" placeholder="0,00"></label>
+      <label>Señal pagada (€)<input id="r-senal" inputmode="decimal" placeholder="0,00"></label>
+    </div>
+    <label class="check"><input type="checkbox" id="r-cobrado"> Cobrado entero</label>
+    <p class="falta" id="r-falta"></p>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Gastos de esta reserva</h3>
+    <p class="ayuda">Limpieza, monitores, comida, material…</p>
+    <div id="gastos"></div>
+    <button class="secundario" id="anadir-gasto">+ Añadir gasto</button>
+  </section>
+
+  <section class="tarjeta resumen">
+    <div><span>Ingreso</span><b id="s-ingreso">0,00 €</b></div>
+    <div><span>Gastos</span><b id="s-gastos">0,00 €</b></div>
+    <div class="beneficio"><span>Beneficio</span><b id="s-beneficio">0,00 €</b></div>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Al acabar: cómo dejaron el terreno</h3>
+    <div class="estrellas" id="estrellas" role="radiogroup" aria-label="Limpieza">
+      <button data-n="1" aria-label="1 de 5">★</button><button data-n="2" aria-label="2 de 5">★</button><button data-n="3" aria-label="3 de 5">★</button><button data-n="4" aria-label="4 de 5">★</button><button data-n="5" aria-label="5 de 5">★</button>
+    </div>
+    <p class="ayuda" id="estrellas-txt">Sin puntuar</p>
+    <label>Notas de limpieza o desperfectos<textarea id="r-cierre" rows="2" placeholder="Ej.: dejaron basura en el arenero, rompieron un columpio…"></textarea></label>
+    <button class="secundario" id="marcar-hecha">Servicio terminado</button>
+  </section>
+
+  <section class="tarjeta">
+    <label>Notas de la reserva<textarea id="r-notas" rows="2" placeholder="Decoración, tarta, alergias…"></textarea></label>
+  </section>
+
+  <div class="acciones">
+    <button class="principal" id="guardar">Guardar</button>
+    <button class="peligro" id="borrar">Borrar</button>
+  </div>
+</main>
+
+<!-- CLIENTES -->
+<main id="vista-clientes" class="vista oculta">
+  <h2 class="titulo-vista">Clientes</h2>
+  <input id="buscar" class="buscar" type="search" placeholder="Buscar por nombre o teléfono…">
+  <div id="clientes"></div>
+  <p id="sin-clientes" class="vacio">Aún no hay clientes. Salen solos al guardar reservas.</p>
+</main>
+
+<!-- FICHA DE CLIENTE -->
+<main id="vista-cliente" class="vista oculta">
+  <div class="barra">
+    <button class="atras" id="volver-cliente">‹ Volver</button>
+    <h2 id="cl-nombre">Cliente</h2>
+  </div>
+  <div id="cl-ficha"></div>
+</main>
+
+<!-- FINANZAS -->
+<main id="vista-finanzas" class="vista oculta">
+  <div class="mes-nav">
+    <button class="flecha" id="ano-ant" aria-label="Año anterior">‹</button>
+    <h2 id="ano-titulo">Año</h2>
+    <button class="flecha" id="ano-sig" aria-label="Año siguiente">›</button>
+  </div>
+
+  <section class="kpis">
+    <div class="kpi"><small>Ingresos</small><b id="k-ingresos">0 €</b></div>
+    <div class="kpi"><small>Gastos</small><b id="k-gastos">0 €</b></div>
+    <div class="kpi grande"><small>Beneficio del año</small><b id="k-beneficio">0 €</b></div>
+  </section>
+  <p class="ayuda centro" id="k-extra"></p>
+
+  <section class="tarjeta grafica-caja">
+    <h3>Ingresos y gastos por mes</h3>
+    <div class="leyenda"><span><i class="cuadro c-ing"></i>Ingresos</span><span><i class="cuadro c-gas"></i>Gastos</span></div>
+    <div id="grafica" class="grafica" role="img" aria-label="Ingresos y gastos por mes"></div>
+    <div id="tip" class="tip oculta"></div>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Mes a mes</h3>
+    <table class="tabla">
+      <thead><tr><th>Mes</th><th>Res.</th><th>Ingresos</th><th>Gastos</th><th>Beneficio</th></tr></thead>
+      <tbody id="tabla-meses"></tbody>
+      <tfoot id="tabla-total"></tfoot>
+    </table>
+    <p class="ayuda">Las reservas canceladas no cuentan. Los gastos incluyen los de cada reserva y los generales.</p>
+  </section>
+
+  <section class="tarjeta">
+    <h3>Gastos generales</h3>
+    <p class="ayuda">Lo que no es de una reserva: luz, agua, seguro, reparaciones…</p>
+    <div class="fila-gasto-gen">
+      <input id="g-fecha" type="date" aria-label="Fecha">
+      <input id="g-concepto" placeholder="Concepto" aria-label="Concepto">
+      <input id="g-importe" inputmode="decimal" placeholder="€" aria-label="Importe">
+      <button class="principal pequeno" id="g-anadir">+</button>
+    </div>
+    <div id="gastos-gen"></div>
+  </section>
+</main>
+
+<!-- AJUSTES / COPIA -->
+<main id="vista-ajustes" class="vista oculta">
+  <div class="barra">
+    <button class="atras" id="volver-ajustes">‹ Volver</button>
+    <h2>Copia de seguridad</h2>
+  </div>
+  <section class="tarjeta">
+    <p class="ayuda">Todo se guarda solo en este móvil. Si se borra el navegador o cambias de móvil, se pierde. Haz una copia de vez en cuando y guárdala (por ejemplo, mándatela por WhatsApp).</p>
+    <button class="principal" id="exportar">Hacer copia</button>
+    <label class="boton-archivo">Recuperar copia<input type="file" id="importar" accept=".json,application/json"></label>
+    <p class="ayuda" id="ultima-copia"></p>
+  </section>
+</main>
+
+<nav class="menu">
+  <button data-ir="calendario" class="activo"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg><span>Reservas</span></button>
+  <button data-ir="clientes"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Clientes</span></button>
+  <button data-ir="finanzas"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V5M19 20v-6"/></svg><span>Finanzas</span></button>
+</nav>
+
+<div id="aviso" class="aviso"></div>
+
+<script src="app.js?v=1"></script>
+</body>
+</html>
